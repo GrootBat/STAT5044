@@ -1,0 +1,203 @@
+\documentclass{article} 
+\usepackage{amsmath, amsthm, amssymb, calrsfs, wasysym, verbatim, %bbm, 
+	color, graphics, geometry, hyperref, float, graphicx, xparse, changepage}
+\usepackage[export]{adjustbox}
+%\geometry{tmargin=.75in, bmargin=.75in, lmargin=.75in, rmargin = .75in} 
+
+%%%%% ENVIRONMENTS %%%%%
+
+%Ironically, the "fold code in the editor" environment
+\makeatletter
+\newenvironment{foldedCode}{\endgroup}{\begingroup \def \@currenvir{foldedCode}\edef \@currenvline{\on@line}}
+\makeatother
+
+\begin{foldedCode}
+	\newenvironment{solution}[1]
+	{\par\addvspace{\medskipamount}
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}}
+
+	\newenvironment{innersolution}[1]
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{2.5em} % This shifts all lines to the right
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{0pt}} % Reset the indentation after the environment
+	
+	\usepackage{environ}
+	%Multi-line equation
+	\NewEnviron{meq}{%
+		\begin{equation*}\begin{split}
+				\BODY
+		\end{split}\end{equation*}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{meq}
+	%   {\begin{equation*}\begin{split}}
+			%   {\end{split}\end{equation*}}
+	
+	%Numbered multi-line equation
+	\NewEnviron{nmeq}{%
+		\begin{equation}\begin{split}
+				\BODY
+		\end{split}\end{equation}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{nmeq}
+	%   {\begin{equation}\begin{split}}
+			%   {\end{split}\end{equation}}  
+	
+	\usepackage{listings}
+	\usepackage{color}
+	\definecolor{lightgray}{gray}{0.9}
+	\lstset{
+		showstringspaces=false,
+		basicstyle=\ttfamily,
+		keywordstyle=\color{blue},
+		commentstyle=\color[grey]{0.6},
+		stringstyle=\color[RGB]{255,150,75}
+	}
+	\usepackage{tcolorbox,fancyvrb,xcolor,tikz}
+	\tcbuselibrary{skins,breakable}
+	\newenvironment{BGVerbatim}	%syntax is {nam}[args]{begdef}{enddef}
+	{\VerbatimEnvironment
+		\begin{tcolorbox}[
+			width=1.15\textwidth,
+			breakable,
+			colback=lightgray,
+			spartan,
+			boxrule=0pt %this widens in all directions
+			]%
+			\begin{Verbatim}
+			}{
+			\end{Verbatim}
+		\end{tcolorbox}
+	}  
+\end{foldedCode}
+
+%%%%% ENVIRONMENTS %%%%%
+
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+\begin{foldedCode}
+	\hypersetup{
+		colorlinks = true,
+		urlcolor     = blue, %Colour for external hyperlinks
+		linkcolor    = black, %Colour of internal links
+		citecolor   = red %Colour of citations
+	}
+	
+	\usepackage{enumitem}
+	\newlength{\sollabel}
+	\AtBeginDocument{
+		\settowidth{\sollabel}{00.00) }
+	}
+	
+	%
+	%
+	%Label counter routine (from https://tex.stackexchange.com/questions/439768/put-reference-above-equal-sign-and-refer-to-it)
+	\newcounter{relctr} %% <- counter for relations
+	\everydisplay\expandafter{\the\everydisplay\setcounter{relctr}{0}} %% <- reset every eq
+	\renewcommand*\therelctr{\alph{relctr}} %% <- label format
+	
+	%(Technically a command, but for hyperlinks)
+	\newcommand\labelrel[2]{%
+		\begingroup
+		\refstepcounter{relctr}%
+		\stackrel{\textnormal{(\alph{relctr})}}{\mathstrut{#1}}%
+		\originallabel{#2}%
+		\endgroup
+	}
+	\AtBeginDocument{\let\originallabel\label} %% <- store original definition
+	%
+	%
+	
+\end{foldedCode}
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+
+%%%%% COMMANDS %%%%%
+
+\begin{foldedCode}
+	\newcommand{\divis}{\,|\,}
+	\newcommand{\inlinecode}[2]{\colorbox{lightgray}{\lstinline[language=#1]$#2$}}
+	\NewDocumentCommand{\tp}{t_}
+	{%
+		\IfBooleanTF{#1}
+		{\tensop}
+		{\otimes}%
+	}
+	\NewDocumentCommand{\tensop}{m}
+	{%
+		\mathbin{\mathop{\otimes}\displaylimits_{#1}}%
+	}
+	\newcommand{\quot}[2]{{^{\textstyle #1}\big/_{\textstyle #2}}}
+	\newcommand{\dl}{\partial} %this should be "del", goddamnit
+	\newcommand{\grad}[1]{\frac{\dl}{\dl #1}} %this should be "del", goddamnit
+	\newcommand{\of}{\circ} 
+	\newcommand{\vc}{\mathrm{vec}}
+	\newcommand{\Alt}{\mathrm{Alt}}
+	\newcommand{\sgn}{\mathrm{sgn}}
+	\newcommand{\di}{\mathrm{diag}}
+	\newcommand{\mb}[1]{\mathbf{#1}}
+	\newcommand{\emp}{\emptyset}
+	\newcommand{\sseq}{\subseteq}
+	\newcommand{\crly}[1]{\mathcal{#1}}
+	
+	\newcommand{\E}{\mathbb{E}}
+	\newcommand{\V}{\mathbb{V}}
+	\newcommand{\xV}[2]{\E[(#1 - \E[#1])(#2 - \E[#2])]} %``expanded var" for derivations
+	\newcommand{\F}{\mathbb{F}}
+	\newcommand{\R}{\mathbb{R}}
+	\newcommand{\C}{\mathbb{C}}
+	\newcommand{\Z}{\mathbb{Z}}
+	\newcommand{\N}{\mathbb{N}}
+	\newcommand{\Q}{\mathbb{Q}}
+	\newcommand{\Cdot}{\boldsymbol{\cdot}}
+	\newcommand{\ind}[1]{\mb{1}_{#1}}
+	
+	\newtheorem{thm}{Theorem}
+	\newtheorem{defn}{Definition}
+	\newtheorem{conv}{Convention}
+	\newtheorem{rem}{Remark}
+	\newtheorem{lem}{Lemma}
+	\newtheorem{cor}{Corollary}
+\end{foldedCode}
+
+%%%%% COMMANDS %%%%%
+
+
+\begin{document}
+	% Preamble
+	\begin{foldedCode}
+		\begin{flushright}
+			\large	Christian Alexander\\
+		\end{flushright}
+		
+		\large
+		\begin{center}{\bf{Handout Homework}}\end{center}
+		\normalsize
+		\vspace{1em}		
+	\end{foldedCode}
+	
+	% Problem 1
+	\begin{solution}{\bf{1}}
+		Here we'll use a Wald test (deriving a $t$-statistic; were we to use a likelihood-ratio test we'd derive an equivalent $F$-statistic). Notice that (canceling $\E[\hat{\beta}] = \beta$ implicitly)
+		\begin{meq}
+			\V[\hat{\beta}] = \E[(X^T X)^{-1}(X^T\epsilon\epsilon^TX)(X^TX)^{-1}]_{0,0} = (X^T X)^{-1}_{0,0}\sigma^2
+		\end{meq}
+		while $\hat{\beta_0} - \beta_0 = \hat{\beta_0}$ (under the null hypothesis); substituting (as required for the Wald test) $\hat{\sigma}$ for $\sigma$ throughout we can write down the form of the statistic
+		\begin{meq}
+		\frac{\hat{\beta_0} - \beta_0}{\sqrt{\hat{\V}[{\hat{\beta_0}}]}} = \frac{\hat{\beta_0} - \beta_0}{\sqrt{(X^T X)^{-1}_{0,0}\hat{\sigma}^2}} = 
+		\frac{\hat{\beta_0} - \beta_0}{\sqrt{(\sum_i x_i^2/n S_{xx})\hat{\sigma}^2}} = 
+		\frac{\frac{\hat{\beta_0} - \beta_0}
+			{\sqrt{\sigma^2(\sum_i x_i^2/n S_{xx})}}}{\sqrt{\frac{\hat{\sigma}^2}{\sigma^2}}} 
+		\end{meq}
+		and the numerator is standard normally distributed (as this is obviously the location-scale transform for the marginal distribution of $\hat{\beta_0}$ to make it a standard normal), the bottom is $\chi^2(n-1)$-distributed as the numerator of $\hat{\sigma}^2$ here has the form $y^T(I - x(x^Tx)^{-1}x^T)y$ (under the null) where the idempotent middle matrix has rank $n-1$. Finally, since for $H_x := x(x^Tx)^{-1}x^T$, $H_1$ defined analogously but with 1's, the numerator has the form $(H_1/\text{const})y$ while the denominator (squared) has the form $y^T(I - H_1)y/(\text{other const})$, then since the product $(H_1)(I - H_1) = 0$, then a theorem that $By \perp y^TAy$ when $BA = 0$ and $y$ is multivariate normally distributed and $A$ idempotent says finally that the numerator and denominator squared are independent. Then the numerator and denominator are independent, as functions of independent random variables without joint dependencies are again independent. 
+		
+		Therefore finally we can say that this is a $t_{n-1}$-distributed statistic. Since the Wald interval generically for confidence is $\hat{\beta_0} \pm t_{{\text{DOF}, \alpha/2}} (\sqrt{\hat{\V}[\hat{\beta}]})$, we quickly get that in this case it's $\hat{\beta_0} \pm t_{{n-1}, \alpha/2} (\sqrt{(X^T X)^{-1}_{0,0}\hat{\sigma}^2}).$
+	\end{solution}				
+	
+\end{document}

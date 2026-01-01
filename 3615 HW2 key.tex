@@ -1,0 +1,328 @@
+\documentclass{article} 
+\usepackage{amsmath, amsthm, amssymb, calrsfs, wasysym, verbatim, %bbm, 
+	color, graphics, geometry, hyperref, float, graphicx, xparse, changepage}
+\usepackage[export]{adjustbox}
+\usepackage{array}
+%\geometry{tmargin=.75in, bmargin=.75in, lmargin=.75in, rmargin = .75in} 
+
+%%%%% ENVIRONMENTS %%%%%
+
+%Ironically, the "fold code in the editor" environment
+\makeatletter
+\newenvironment{foldedCode}{\endgroup}{\begingroup \def \@currenvir{foldedCode}\edef \@currenvline{\on@line}}
+\makeatother
+
+\begin{foldedCode}
+	\newenvironment{solution}[1]
+	{\par\addvspace{\medskipamount}
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}}
+
+	\newenvironment{innersolution}[1]
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{2.5em} % This shifts all lines to the right
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{0pt}} % Reset the indentation after the environment
+	
+	\usepackage{environ}
+	%Multi-line equation
+	\NewEnviron{meq}{%
+		\begin{equation*}\begin{split}
+				\BODY
+		\end{split}\end{equation*}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{meq}
+	%   {\begin{equation*}\begin{split}}
+			%   {\end{split}\end{equation*}}
+	
+	%Numbered multi-line equation
+	\NewEnviron{nmeq}{%
+		\begin{equation}\begin{split}
+				\BODY
+		\end{split}\end{equation}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{nmeq}
+	%   {\begin{equation}\begin{split}}
+			%   {\end{split}\end{equation}}  
+	
+	\usepackage{listings}
+	\usepackage{color}
+	\definecolor{lightgray}{gray}{0.9}
+	\lstset{
+		showstringspaces=false,
+		basicstyle=\ttfamily,
+		keywordstyle=\color{blue},
+		commentstyle=\color[grey]{0.6},
+		stringstyle=\color[RGB]{255,150,75}
+	}
+	\usepackage{tcolorbox,fancyvrb,xcolor,tikz}
+	\tcbuselibrary{skins,breakable}
+	\newenvironment{BGVerbatim}	%syntax is {nam}[args]{begdef}{enddef}
+	{\VerbatimEnvironment
+		\begin{tcolorbox}[
+			width=1.15\textwidth,
+			breakable,
+			colback=lightgray,
+			spartan,
+			boxrule=0pt %this widens in all directions
+			]%
+			\begin{Verbatim}
+			}{
+			\end{Verbatim}
+		\end{tcolorbox}
+	}  
+\end{foldedCode}
+
+%%%%% ENVIRONMENTS %%%%%
+
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+\begin{foldedCode}
+	\hypersetup{
+		colorlinks = true,
+		urlcolor     = blue, %Colour for external hyperlinks
+		linkcolor    = black, %Colour of internal links
+		citecolor   = red %Colour of citations
+	}
+	
+	\usepackage{enumitem}
+	\newlength{\sollabel}
+	\AtBeginDocument{
+		\settowidth{\sollabel}{00.00) }
+	}
+	
+	%
+	%
+	%Label counter routine (from https://tex.stackexchange.com/questions/439768/put-reference-above-equal-sign-and-refer-to-it)
+	\newcounter{relctr} %% <- counter for relations
+	\everydisplay\expandafter{\the\everydisplay\setcounter{relctr}{0}} %% <- reset every eq
+	\renewcommand*\therelctr{\alph{relctr}} %% <- label format
+	
+	%(Technically a command, but for hyperlinks)
+	\newcommand\labelrel[2]{%
+		\begingroup
+		\refstepcounter{relctr}%
+		\stackrel{\textnormal{(\alph{relctr})}}{\mathstrut{#1}}%
+		\originallabel{#2}%
+		\endgroup
+	}
+	\AtBeginDocument{\let\originallabel\label} %% <- store original definition
+	%
+	%
+	
+\end{foldedCode}
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+
+%%%%% COMMANDS %%%%%
+
+\begin{foldedCode}
+	\newcommand{\divis}{\,|\,}
+	\newcommand{\inlinecode}[2]{\colorbox{lightgray}{\lstinline[language=#1]$#2$}}
+	\NewDocumentCommand{\tp}{t_}
+	{%
+		\IfBooleanTF{#1}
+		{\tensop}
+		{\otimes}%
+	}
+	\NewDocumentCommand{\tensop}{m}
+	{%
+		\mathbin{\mathop{\otimes}\displaylimits_{#1}}%
+	}
+	\newcommand{\quot}[2]{{^{\textstyle #1}\big/_{\textstyle #2}}}
+	\newcommand{\dl}{\partial} %this should be "del", goddamnit
+	\newcommand{\grad}[1]{\frac{\dl}{\dl #1}} %this should be "del", goddamnit
+	\newcommand{\of}{\circ} 
+	\newcommand{\vc}{\mathrm{vec}}
+	\newcommand{\Alt}{\mathrm{Alt}}
+	\newcommand{\sgn}{\mathrm{sgn}}
+	\newcommand{\di}{\mathrm{diag}}
+	\newcommand{\mb}[1]{\mathbf{#1}}
+	\newcommand{\emp}{\emptyset}
+	\newcommand{\sseq}{\subseteq}
+	\newcommand{\crly}[1]{\mathcal{#1}}
+	
+	\newcommand{\E}{\mathbb{E}}
+	\newcommand{\V}{\mathbb{V}}
+	\newcommand{\xV}[2]{\E[(#1 - \E[#1])(#2 - \E[#2])]} %``expanded var" for derivations
+	\newcommand{\F}{\mathbb{F}}
+	\newcommand{\R}{\mathbb{R}}
+	\newcommand{\C}{\mathbb{C}}
+	\newcommand{\Z}{\mathbb{Z}}
+	\newcommand{\N}{\mathbb{N}}
+	\newcommand{\Q}{\mathbb{Q}}
+	\newcommand{\Cdot}{\boldsymbol{\cdot}}
+	\newcommand{\ind}[1]{\mb{1}_{#1}}
+	
+	\newtheorem{thm}{Theorem}
+	\newtheorem{defn}{Definition}
+	\newtheorem{conv}{Convention}
+	\newtheorem{rem}{Remark}
+	\newtheorem{lem}{Lemma}
+	\newtheorem{cor}{Corollary}
+\end{foldedCode}
+
+%%%%% COMMANDS %%%%%
+
+
+\begin{document}
+	% Preamble
+	\begin{foldedCode}
+		\large
+		\begin{center}{\bf{Homework 2 Key}}\end{center}
+		\normalsize
+		\vspace{1.4em}		
+	\end{foldedCode}
+	
+	% Problem 1
+	\begin{solution}{\bf{1(a-d}}
+		\vspace{1.4em}
+		\begin{innersolution}{\bf{(E1) 1(a-c}}
+			You made an error stating the meaning of the events. \\
+			This was either $\bf{-2}$ or $\bf{-4}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E1) 1(d}}
+			You made an error explaining why $A^C$ and $B$ can co-occur. \\
+			This was $\bf{-2}$ or $\bf{-4}$ per question.
+		\end{innersolution}		
+		\begin{innersolution}{\bf{(E2) 1(a-c}}
+			You supplied something more than the meaning of the events, e.g. commenting on pregnancy while having no uterus being impossible. This is medically correct but not necessary to state (and recall that we can have impossible events whose probabilities are zero). \\
+			This was $\bf{-0}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E3) 1(a-d}}
+			You did not supply any work or justification for an answer. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E4) 1(a-d}}
+			No answer - this was $\bf{0}$ points per question.
+		\end{innersolution}	
+		\vspace{1.4em}
+	\end{solution}
+	% Problem 2
+	\begin{solution}{\bf{2(a-c}}
+		\vspace{1.4em}
+		\begin{innersolution}{\bf{(E1) 2a-c}}
+			You made an error stating the meaning of the events. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E2) 2a-c}}
+			You made an error justifying a correct answer. \\
+			This was $\bf{-2}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E3) 1(a-c}}
+			You did not supply any work or justification for an answer. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E4) 2(a-c}}
+			No answer - this was $\bf{0}$ points per question.
+		\end{innersolution}			
+		\vspace{1.4em}	
+	\end{solution}	
+	% Problem 3
+	\begin{solution}{\bf{3(a-d}}
+		\vspace{1.4em}
+		\begin{innersolution}{\bf{(E1) 3a-d}}
+			You made an error setting up the problem abstractly (converting questions to probability calculations). \\
+			This was $\bf{-2}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E2) 3a-d}}
+			Your problem setup appeared correct but you obtained a wrong value in calculation. \\
+			This was $\bf{-1}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E3) 3(a-d}}
+			You did not supply any work or justification for an answer. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E4) 3(a-d}}
+			No answer - this was $\bf{0}$ points per question.
+		\end{innersolution}				
+		\begin{innersolution}{\bf{(R5) 3a-d}}
+			You read this far in the errata sheet, showing initiative. This is $\bf{+8}$ if you contact the TA the first three days after grades are released.
+		\end{innersolution}	
+		\vspace{1.4em}	
+	\end{solution}		
+	% Problem 4
+	\begin{solution}{\bf{4(a-d}}
+		\vspace{1.4em}
+		\begin{innersolution}{\bf{(E1) 4a-d}}
+			You made an error setting up the problem abstractly (converting questions to probability calculations). \\
+			This was $\bf{-2}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E2) 4a-d}}
+			Your problem setup appeared correct but you obtained a wrong value in calculation. \\
+			This was $\bf{-1}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E3) 4(a-d}}
+			You did not supply any work or justification for an answer. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E4) 4(a-d}}
+			No answer - this was $\bf{0}$ points per question.
+		\end{innersolution}			
+		\vspace{1.4em}	
+	\end{solution}		
+	% Problem 5
+	\begin{solution}{\bf{5}(a-c}
+		\vspace{1.4em}
+		\begin{innersolution}{\bf{(E1) 5a}}
+			You made an error inputting data in the table.
+		\end{innersolution}			
+		\begin{innersolution}{\bf{(E1) 5b-c}}
+			You made an error setting up the problem abstractly (converting questions to probability calculations). \\
+			This was $\bf{-2}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E2) 5b-c}}
+			Your problem setup appeared correct but you obtained a wrong value in calculation.\\
+			This was $\bf{-1}$ per question.
+		\end{innersolution}		
+		\begin{innersolution}{\bf{(E3) 5(a-c}}
+			You did not supply any work or justification for an answer. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E4) 5(a-c}}
+			No answer - this was $\bf{0}$ points per question.
+		\end{innersolution}				
+		\vspace{1.4em}		
+	\end{solution}		
+
+\noindent Heuristically, E1 is ``you got this wrong-wrong," E2 is ``you messed up a justification," E3 is ``you didn't include a reasonable justification," and E4 is ``you skipped this problem."
+
+\begin{center}
+	\begin{tabular}{ | m{5em} | m{5em} | m{5em} | m{5em} |} 
+		\hline
+		\multicolumn{4}{|c|}{Error Frequencies (1st 20 students)} \\
+		\hline
+		Problem & E1 freq. & E2 freq. & E3 freq. \\
+		\hline
+		1a & 2 & 2 &  \\ 
+		1b & 4 &1 &  \\ 
+		1c & 1 & 1 &  \\ 
+		1d & 2 & 1 & 2 \\ 
+		\hline
+		2a &  &  & 1 \\ 
+		2b & 2 & 3 & 1 \\ 
+		2c & 1 &  & 1 \\ 
+		\hline
+		3a &  &  & 2 \\ 
+		3b &  & 2 & 3 \\ 
+		3c & 1 &  & 2 \\ 
+		3d & 1 & 2 & 2 \\ 
+		\hline
+		4a &  &  &  \\ 
+		4b &  &  &  \\ 
+		4c &  & 2 & 1 \\ 
+		4d & 3 &  &  \\ 
+		\hline
+		5a &  &  &  \\ 
+		5b &  & 1 &  \\ 
+		5c &  & 1 & 2 \\ 
+		\hline
+	\end{tabular}
+\end{center}		
+	
+\end{document}

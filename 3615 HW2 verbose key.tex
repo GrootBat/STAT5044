@@ -1,0 +1,319 @@
+\documentclass{article} 
+\usepackage{amsmath, amsthm, amssymb, calrsfs, wasysym, verbatim, %bbm, 
+	color, graphics, geometry, hyperref, float, graphicx, xparse, changepage}
+\usepackage[export]{adjustbox}
+%\geometry{tmargin=.75in, bmargin=.75in, lmargin=.75in, rmargin = .75in} 
+
+%%%%% ENVIRONMENTS %%%%%
+
+%Ironically, the "fold code in the editor" environment
+\makeatletter
+\newenvironment{foldedCode}{\endgroup}{\begingroup \def \@currenvir{foldedCode}\edef \@currenvline{\on@line}}
+\makeatother
+
+\begin{foldedCode}
+	\newenvironment{solution}[1]
+	{\par\addvspace{\medskipamount}
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}}
+
+	\newenvironment{innersolution}[1]
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{2.5em} % This shifts all lines to the right
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{0pt}} % Reset the indentation after the environment
+	
+	\usepackage{environ}
+	%Multi-line equation
+	\NewEnviron{meq}{%
+		\begin{equation*}\begin{split}
+				\BODY
+		\end{split}\end{equation*}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{meq}
+	%   {\begin{equation*}\begin{split}}
+			%   {\end{split}\end{equation*}}
+	
+	%Numbered multi-line equation
+	\NewEnviron{nmeq}{%
+		\begin{equation}\begin{split}
+				\BODY
+		\end{split}\end{equation}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{nmeq}
+	%   {\begin{equation}\begin{split}}
+			%   {\end{split}\end{equation}}  
+	
+	\usepackage{listings}
+	\usepackage{color}
+	\definecolor{lightgray}{gray}{0.9}
+	\lstset{
+		showstringspaces=false,
+		basicstyle=\ttfamily,
+		keywordstyle=\color{blue},
+		commentstyle=\color[grey]{0.6},
+		stringstyle=\color[RGB]{255,150,75}
+	}
+	\usepackage{tcolorbox,fancyvrb,xcolor,tikz}
+	\tcbuselibrary{skins,breakable}
+	\newenvironment{BGVerbatim}	%syntax is {nam}[args]{begdef}{enddef}
+	{\VerbatimEnvironment
+		\begin{tcolorbox}[
+			width=1.15\textwidth,
+			breakable,
+			colback=lightgray,
+			spartan,
+			boxrule=0pt %this widens in all directions
+			]%
+			\begin{Verbatim}
+			}{
+			\end{Verbatim}
+		\end{tcolorbox}
+	}  
+\end{foldedCode}
+
+%%%%% ENVIRONMENTS %%%%%
+
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+\begin{foldedCode}
+	\hypersetup{
+		colorlinks = true,
+		urlcolor     = blue, %Colour for external hyperlinks
+		linkcolor    = black, %Colour of internal links
+		citecolor   = red %Colour of citations
+	}
+	
+	\usepackage{enumitem}
+	\newlength{\sollabel}
+	\AtBeginDocument{
+		\settowidth{\sollabel}{00.00) }
+	}
+	
+	%
+	%
+	%Label counter routine (from https://tex.stackexchange.com/questions/439768/put-reference-above-equal-sign-and-refer-to-it)
+	\newcounter{relctr} %% <- counter for relations
+	\everydisplay\expandafter{\the\everydisplay\setcounter{relctr}{0}} %% <- reset every eq
+	\renewcommand*\therelctr{\alph{relctr}} %% <- label format
+	
+	%(Technically a command, but for hyperlinks)
+	\newcommand\labelrel[2]{%
+		\begingroup
+		\refstepcounter{relctr}%
+		\stackrel{\textnormal{(\alph{relctr})}}{\mathstrut{#1}}%
+		\originallabel{#2}%
+		\endgroup
+	}
+	\AtBeginDocument{\let\originallabel\label} %% <- store original definition
+	%
+	%
+	
+\end{foldedCode}
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+
+%%%%% COMMANDS %%%%%
+
+\begin{foldedCode}
+	\newcommand{\divis}{\,|\,}
+	\newcommand{\inlinecode}[2]{\colorbox{lightgray}{\lstinline[language=#1]$#2$}}
+	\NewDocumentCommand{\tp}{t_}
+	{%
+		\IfBooleanTF{#1}
+		{\tensop}
+		{\otimes}%
+	}
+	\NewDocumentCommand{\tensop}{m}
+	{%
+		\mathbin{\mathop{\otimes}\displaylimits_{#1}}%
+	}
+	\newcommand{\quot}[2]{{^{\textstyle #1}\big/_{\textstyle #2}}}
+	\newcommand{\dl}{\partial} %this should be "del", goddamnit
+	\newcommand{\grad}[1]{\frac{\dl}{\dl #1}} %this should be "del", goddamnit
+	\newcommand{\of}{\circ} 
+	\newcommand{\vc}{\mathrm{vec}}
+	\newcommand{\Alt}{\mathrm{Alt}}
+	\newcommand{\sgn}{\mathrm{sgn}}
+	\newcommand{\di}{\mathrm{diag}}
+	\newcommand{\mb}[1]{\mathbf{#1}}
+	\newcommand{\emp}{\emptyset}
+	\newcommand{\sseq}{\subseteq}
+	\newcommand{\crly}[1]{\mathcal{#1}}
+	
+	\newcommand{\E}{\mathbb{E}}
+	\newcommand{\V}{\mathbb{V}}
+	\newcommand{\xV}[2]{\E[(#1 - \E[#1])(#2 - \E[#2])]} %``expanded var" for derivations
+	\newcommand{\F}{\mathbb{F}}
+	\newcommand{\R}{\mathbb{R}}
+	\newcommand{\C}{\mathbb{C}}
+	\newcommand{\Z}{\mathbb{Z}}
+	\newcommand{\N}{\mathbb{N}}
+	\newcommand{\Q}{\mathbb{Q}}
+	\newcommand{\Cdot}{\boldsymbol{\cdot}}
+	\newcommand{\ind}[1]{\mb{1}_{#1}}
+	
+	\newtheorem{thm}{Theorem}
+	\newtheorem{defn}{Definition}
+	\newtheorem{conv}{Convention}
+	\newtheorem{rem}{Remark}
+	\newtheorem{lem}{Lemma}
+	\newtheorem{cor}{Corollary}
+\end{foldedCode}
+
+%%%%% COMMANDS %%%%%
+
+
+\begin{document}
+	% Preamble
+	\begin{foldedCode}
+		\large
+		\begin{center}{\bf{Homework 2 Key}}\end{center}
+		\normalsize
+		\vspace{1em}		
+	\end{foldedCode}
+	
+	% Problem 1
+	\begin{solution}{\bf{1(a-d}}
+		\vspace{.6em}
+		\begin{innersolution}{\bf{Answers:}}
+		a) ``A given individual does not have a uterus and is pregnant." \\
+		b) ``A given individual does not have a uterus, or is pregnant." \\
+		c) ``A given individual isn't pregnant." \\
+		d) No; $A^C$ and $B$ can be true at the same time, as an individual could be male and not pregnant.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E1) 1(a-c}}
+			You made an error stating the meaning of the events. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E2) 1(a-c}}
+			You supplied something more than the meaning of the events e.g. commenting on being pregnant and having no uterus being impossible. This is medically correct but not necessary to state (and recall that we can have impossible events whose probabilities are zero). \\
+			This was $\bf{-0}$ per question.
+		\end{innersolution}	
+		\vspace{.6em}
+	\end{solution}
+	% Problem 2
+	\begin{solution}{\bf{2(a-c}}
+		\vspace{.6em}
+		\begin{innersolution}{\bf{Answers:}}
+			a) These are independent; the probability of one roll does not depend on another ``jointly". \\
+			b) Neither independent, as the probability of head injury depends on whether or not the person wore a helmet, nor mutually exclusive, as the person could have worn a helmet and suffered a head injury.\\
+			c) Mutually exclusive; overweight and underweight have zero probability of occurring jointly.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E1) 1a-c}}
+			You made an error stating the meaning of the events. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E2) 1a-c}}
+			You supplied something more than the meaning of the events e.g. commenting on being pregnant and having no uterus being impossible. This is medically correct but not necessary to state (and recall that we can have impossible events whose probabilities are zero). \\
+			This was $\bf{-0}$ per question.
+		\end{innersolution}
+		\vspace{.6em}	
+	\end{solution}	
+	% Problem 3
+	\begin{solution}{\bf{3(a-d}}
+		\vspace{.6em}
+		\begin{innersolution}{\bf{Answers:}}
+			a) We have 
+			\begin{meq}
+				P(\text{age}\le 29) &= P(\text{age} < 15) + P(15\le \text{age}\le 19)
+				+ P(20\le \text{age}\le 24) + P(25\le \text{age}\le 29) \\
+				&= 0.001 + 0.077 + 0.232 + 0.284 \\
+				&= 0.594
+			\end{meq} \\
+			b) We have 
+			\begin{meq}
+				P(\text{age}\ge 35) &= P(35 \le \text{age} \le 39) + P(40\le \text{age}\le 44)
+				+ P(45\le \text{age}\le 54) \\
+				&= 0.119 + 0.028 + 0.002 \\
+				&= 0.149
+			\end{meq} \\
+			c) Mutually exclusive; overweight and underweight have zero probability of occurring jointly.
+		\end{innersolution}
+		\begin{innersolution}{\bf{(E1) 1a-c}}
+			You made an error stating the meaning of the events. \\
+			This was $\bf{-4}$ per question.
+		\end{innersolution}	
+		\begin{innersolution}{\bf{(E2) 1a-c}}
+			You supplied something more than the meaning of the events e.g. commenting on being pregnant and having no uterus being impossible. This is medically correct but not necessary to state (and recall that we can have impossible events whose probabilities are zero). \\
+			This was $\bf{-0}$ per question.
+		\end{innersolution}
+		\vspace{.6em}	
+	\begin{innersolution}{a}
+	We know that for linear regression generally, the appropriate least squares estimators (LSE) for $\beta$ and $\sigma^2$ are unbiased estimators and therefore a good choice (where the appropriate estimator for $\sigma^2$ is the residual sum of squares divided by $n-p$ the degrees of freedom given $p$ parameters and $n$ datapoints, which when $p=1$ is $n-1$). To derive the LSE in this case, we take 
+	\begin{meq}
+		\grad{\beta} \sum_i (y_i - \beta x_i)^2 &= -2 \sum_i (y_i - \beta x_i)x_i = 0 \\
+		\implies \hat{\beta} &= \frac{\sum_i x_i y_i}{\sum_i x_i^2}
+	\end{meq}
+	and 
+	\begin{meq}
+		\hat{\sigma}^2 = \frac{\sum_i(y_i - \hat{\beta}x_i)^2}{n-1}
+	\end{meq}
+	\end{innersolution}
+	\begin{innersolution}{b}
+		Note that $\hat{\beta} = \beta + (x^Tx)^{-1}x^T\epsilon.$ Put $H = x(x^Tx)^{-1}x^T.$
+	\begin{meq}
+		\E[(r - \E[r])(\hat{\beta} - \E[\hat{\beta}])] 
+		&= \xV{y - x\hat{\beta}}{\beta} \\
+		&= \E[(\epsilon -x(\hat{\beta} - \E[\hat{\beta}]))(\hat{\beta} - \E[\hat{\beta}])] \\
+		&= \E[(I - H)\epsilon(\hat{\beta} - \E[\hat{\beta}])]
+	\end{meq}
+	but multiplying by the constant $x^T$ and moving inside the expectation	produces the $0$ vector, thus the expectation is $0$. 
+	
+	Taking the 1st entry we see $r_1$ and $\hat{\beta}$ are uncorrelated. As it stands, without knowledge of the probability distributions we cannot comment on their independence. As far as I can tell, no distribution except the (jointly or multivariate) normal one for the errors has the property that residuals and parameters being uncorrelated will imply that they're independent.
+	\end{innersolution}
+	\begin{innersolution}{c}
+		Again, the fact that we may write $\hat{\beta} - \E[\hat{\beta}] = (I - H)r$ tells us that on constant multiplication by $x^T$, any expectation which has a product including this term can be broken into a difference of two rv's with identical expectations (since for any $v$ with an expected value, $\E[x^T(I-H)v] = \E[x^T I v] - \E[x^T H v]$ and $x^T I = x^T H$) and thus is zero. So
+		\begin{meq}
+			\E\left[\left(\hat{\beta} - \E[\hat{\beta}]\right)\left(\frac{r^Tr}{n-1} - \sigma^2\right)\right] = 0
+		\end{meq}
+	and we see that $\hat{\beta}$ and $\hat{\sigma}^2$ are uncorrelated. Again, without the assumption of (joint) normality we cannot apply Basu's theorem to conclude that the estimators are independent.
+	\end{innersolution}
+	\begin{innersolution}{d}
+		Under the assumption that $\epsilon \sim N(0, \sigma^2 \mathrm{I})$ - since we're assuming normal marginals for iid variables, we may assume joint normality - 
+		it's immediate that since $\hat{\beta}$ is a linear transformation of a multivariate normal distribution, so is multivariate normal. (This is not too hard to show using the multivariate transformation of variables formula; or one could use method of moments.) Thus for $\hat{\beta}$ we only need to find its first two moments to characterize it:
+		\begin{meq}
+			\E[\hat{\beta}] &= \beta + (x^Tx)^{-1}x^T\E[\epsilon] = \beta \\
+			\V[\hat{\beta}] &= \E\left[\left(\hat{\beta} - \E[\hat{\beta}]\right)^2\right] = (x^Tx)^{-1}x^T\E[\epsilon \epsilon^T] x (x^Tx)^{-1} = \sigma^2 (x^Tx)^{-1}
+		\end{meq}
+		where to be pedantic, in both cases we use linearity of expectation and in the second note that $\E[\epsilon \epsilon^T] = \sigma^2 \mathrm{I}$ commutes through the matrix operations. Thus, we have $$\hat{\beta} \sim N(\beta, \sigma^2 (x^Tx)^{-1}).$$ For $\hat{\sigma}^2,$ we have (where $(I-H) = SDS^T$ via eigendecomposition and $D_{ii} \in \{0, 1\}$ because $(I-H)$ is idempotent)
+		\begin{meq}
+			\frac{r^Tr}{\sigma^2} &= \frac{\epsilon^T(I-H)\epsilon}{\sigma^2} = \frac{\sum_{\substack{1 \le k \le \text{rank(I-H)}}}  (S\epsilon)^T_{i_k}(S\epsilon)_{i_k}}{\sigma^2}	\\		
+			&= \frac{\sum_k (e_{i_k}^TS\epsilon)^T(e_{i_k}^TS\epsilon)}{\sigma^2}
+		\end{meq}	
+		so if $\epsilon \sim N(0, \sigma^2 I)$ then $(e_{i_k}^TS\epsilon) \sim N(0, e_{i_k}^TS(\sigma^2I)S^Te_{i_k}) = N(0, \sigma^2)$, so that $r^Tr$ is evidently a sum of $n-1$ (the rank of $I-H$ in this case) variables distributed as $N(0, 1),$ i.e. $$\frac{r^Tr}{\sigma^2} \sim \chi^2(n-1) = \mathrm{Gamma}\left(\frac{n-1}{2},\frac{1}{2}\right)$$ and therefore, applying transformation of variables, we have $$\hat{\sigma}^2 = \frac{r^Tr}{n-1} \sim \mathrm{Gamma}\left(\frac{\sigma^2}{2}, \frac{1}{2}\right).$$
+	\end{innersolution}
+	\end{solution}		
+	% Problem 4
+	\begin{solution}{\bf{4}}
+		\begin{innersolution}{a}
+		A very similar argument by differentiating w.r.t. $\beta_0$ shows that we should pick $\hat{\beta_0} = \frac{\sum_i y_i}{n}$; then we'll also pick $\hat{\sigma}^2 = \frac{(y - \vec{1}\beta_0)^T(y - \vec{1}\beta_0)}{n-1}$.
+		\end{innersolution}
+		\begin{innersolution}{b}
+		If we instead put $H = \vec{1}(\vec{1}^T\vec{1})^{-1}\vec{1}$ (by analogy to the last definition given) then we can use very similar arguments to the ones in the previous problem to show that the estimators again are uncorrelated. (Mathematically - any set of parameters and data we use, as long as the setup is the matrix equation characteristic of multiple linear regression, will admit this sort of treatment.) As for independence, we still need to know whether or not the distribution of $\epsilon$ is multivariate normal.
+		\end{innersolution}
+		\begin{innersolution}{c}
+		Again replacing $x$ by $\vec{1}$ throughout, we get
+		\begin{meq}
+			\E[\hat{\beta}] &= \beta \\
+			\V[\hat{\beta}] &= \frac{\sigma^2}{n}
+		\end{meq}
+		while meanwhile, identical arguments for variance estimator still go through and consequently we still have $$\hat{\sigma}^2 \sim \mathrm{Gamma}\left(\frac{\sigma^2}{2}, \frac{1}{2}\right).$$
+		\end{innersolution}
+	\end{solution}		
+	% Problem 5
+	\begin{solution}{\bf{5}}
+	\begin{innersolution}{a}
+	We already did this! Although, our proof showed only that they're uncorrelated, since we can't infer they're independent under these assumptions. This amounts to the content of problem 4(b) (where we observed that the same approach as in 3(b) would work). 
+	\end{innersolution}
+	\begin{innersolution}{b}
+	We can readily calculate the correlation of the variables, which decomposes into a sum of pairwise correlations of $a_iY_i$ and $b_jY_j$, over all pairs $(i,j)$. Then it becomes clear that unless the $a$'s and $b$'s have disjoint index sets where they're non-zero, there will be a term which has coefficient a product of non-zero numbers (thus non-zero) and non-zero correlation. It follows that one (almost) necessary condition for the variables to be independent is to impose this disjointness requirement. We can't quite claim necessity with just this argument as there's a possiblity of cancellation of such terms.
+	\end{innersolution}
+	\end{solution}					
+	
+\end{document}

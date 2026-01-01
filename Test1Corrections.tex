@@ -1,0 +1,276 @@
+\documentclass{article} 
+\usepackage{amsmath, amsthm, amssymb, calrsfs, wasysym, verbatim, mathtools, bm, %bbm,
+	color, graphics, geometry, hyperref, float, graphicx, xparse, xargs, changepage, multirow, booktabs}
+\usepackage[export]{adjustbox}
+%\geometry{tmargin=.75in, bmargin=.75in, lmargin=.75in, rmargin = .75in} 
+
+%%%%% ENVIRONMENTS %%%%%
+
+%Ironically, the "fold code in the editor" environment
+\makeatletter
+\newenvironment{foldedCode}{\endgroup}{\begingroup \def \@currenvir{foldedCode}\edef \@currenvline{\on@line}}
+\makeatother
+
+\begin{foldedCode}
+	\newenvironment{solution}[1]
+	{\par\addvspace{\medskipamount}
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}}
+
+	\newenvironment{innersolution}[1]
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{2.5em} % This shifts all lines to the right
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{0pt}} % Reset the indentation after the environment
+	
+	\usepackage{environ}
+	%Multi-line equation
+	\NewEnviron{meq}{%
+		\begin{equation*}\begin{split}
+				\BODY
+		\end{split}\end{equation*}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{meq}
+	%   {\begin{equation*}\begin{split}}
+			%   {\end{split}\end{equation*}}
+	
+	%Numbered multi-line equation
+	\NewEnviron{nmeq}{%
+		\begin{equation}\begin{split}
+				\BODY
+		\end{split}\end{equation}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{nmeq}
+	%   {\begin{equation}\begin{split}}
+			%   {\end{split}\end{equation}}  
+	
+	\usepackage{listings}
+	\usepackage{color}
+	\definecolor{lightgray}{gray}{0.9}
+	\lstset{
+		showstringspaces=false,
+		basicstyle=\ttfamily,
+		keywordstyle=\color{blue},
+		commentstyle=\color[grey]{0.6},
+		stringstyle=\color[RGB]{255,150,75}
+	}
+	\usepackage{tcolorbox,fancyvrb,xcolor,tikz}
+	\tcbuselibrary{skins,breakable}
+	\newenvironment{BGVerbatim}	%syntax is {nam}[args]{begdef}{enddef}
+	{\VerbatimEnvironment
+		\begin{tcolorbox}[
+			width=1.15\textwidth,
+			breakable,
+			colback=lightgray,
+			spartan,
+			boxrule=0pt %this widens in all directions
+			]%
+			\begin{Verbatim}
+			}{
+			\end{Verbatim}
+		\end{tcolorbox}
+	}  
+\end{foldedCode}
+
+%%%%% ENVIRONMENTS %%%%%
+
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+\begin{foldedCode}
+	\hypersetup{
+		colorlinks = true,
+		urlcolor     = blue, %Colour for external hyperlinks
+		linkcolor    = black, %Colour of internal links
+		citecolor   = red %Colour of citations
+	}
+	
+	\usepackage{enumitem}
+	\newlength{\sollabel}
+	\AtBeginDocument{
+		\settowidth{\sollabel}{00.00) }
+	}
+	
+	%
+	%
+	%Label counter routine (from https://tex.stackexchange.com/questions/439768/put-reference-above-equal-sign-and-refer-to-it)
+	\newcounter{relctr} %% <- counter for relations
+	\everydisplay\expandafter{\the\everydisplay\setcounter{relctr}{0}} %% <- reset every eq
+	\renewcommand*\therelctr{\alph{relctr}} %% <- label format
+	
+	%(Technically a command, but for hyperlinks)
+	\newcommand\labelrel[2]{%
+		\begingroup
+		\refstepcounter{relctr}%
+		\stackrel{\textnormal{(\alph{relctr})}}{\mathstrut{#1}}%
+		\originallabel{#2}%
+		\endgroup
+	}
+	\AtBeginDocument{\let\originallabel\label} %% <- store original definition
+	%
+	%
+	
+\end{foldedCode}
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+
+%%%%% COMMANDS %%%%%
+
+\begin{foldedCode}
+	\newcommand{\divis}{\,|\,}
+	\newcommand{\inlinecode}[2]{\colorbox{lightgray}{\lstinline[language=#1]$#2$}}
+	\NewDocumentCommand{\tp}{t_}
+	{%
+		\IfBooleanTF{#1}
+		{\tensop}
+		{\otimes}%
+	}
+	\NewDocumentCommand{\tensop}{m}
+	{%
+		\mathbin{\mathop{\otimes}\displaylimits_{#1}}%
+	}
+	\newcommand{\quot}[2]{{^{\textstyle #1}\big/_{\textstyle #2}}}
+	\newcommandx{\ddx}[1][1=x]{\frac{d}{d #1}}
+	\newcommand{\dl}{\partial} %this should be "del", goddamnit
+	\newcommand{\grad}[1]{\frac{\dl}{\dl #1}} %this should be "del", goddamnit
+	\newcommand{\of}{\circ} 
+	\newcommand{\vc}{\mathrm{vec}}
+	\newcommand{\Alt}{\mathrm{Alt}}
+	\newcommand{\sgn}{\mathrm{sgn}}
+	\newcommand{\di}{\mathrm{diag}}
+	\newcommand{\mb}[1]{\mathbf{#1}}
+	\newcommand{\emp}{\emptyset}
+	\newcommand{\sseq}{\subseteq}
+	\newcommand{\crly}[1]{\mathcal{#1}}
+	
+	\newcommand{\E}{\mathbb{E}}
+	\newcommand{\V}{\mathbb{V}}
+	\newcommand{\xV}[2]{\E[(#1 - \E[#1])(#2 - \E[#2])]} %``expanded var" for derivations	
+	\newcommand{\F}{\mathbb{F}}
+	\newcommand{\R}{\mathbb{R}}
+	\newcommand{\C}{\mathbb{C}}
+	\newcommand{\Z}{\mathbb{Z}}
+	\newcommand{\N}{\mathbb{N}}
+	\newcommand{\Q}{\mathbb{Q}}
+	\newcommand{\Cdot}{\boldsymbol{\cdot}}
+	\newcommand{\ind}[1]{\mb{1}_{#1}}
+	\newcommand{\todo}[1]{\color{red}{TODO: #1}\color{black}}
+	\newcommand{\pg}[2]{p(#1 \divis #2)} %"probability... given..."
+	\newcommand{\gp}[3]{\frac{\pg{#2}{#1} p(#1)}{\pg{#2}{#1} p(#1) + \pg{#2}{#3} p(#3)} }%If we have arguments as in \pg but with one more complementary event, this command will recover the Bayes' rule inverse formula for them. That is, given p(B|A) it uses P(A|B), P(B), P(A|B^C) to apply Bayes' rule and the arguments are B, A, B^C in that case.
+	\newcommand{\bs}[2]{			
+	\pg{\mathrm{D#1_{s1}}\mathrm{D#2_{s2}}}{\mathrm{Do_{o1}}\mathrm{Do_{o2}}}= \pg{\mathrm{D#1_{s1}}}{\mathrm{Do_{o1}}}\pg{\mathrm{D#2_{s2}}}{\mathrm{Do_{o2}}}  
+	}
+	\newcommand{\Nnc}[1][1]{\frac{#1}{\sqrt{2\pi\sigma^2}}} %norm const for Normal dist
+	\newcommandx{\nintfty}[1][1=0]{\int_{\infty}^{#1}}
+	\newcommandx{\pintfty}[1][1=0]{\int_{#1}^{\infty}}
+	\newcommand{\intfty}{\int_{-\infty}^{\infty}}
+	\newcommand{\SNnc}[1][1]{\frac{#1}{\sqrt{2\pi}}}
+	%\newcommand{\Gnc}[2][\alpha][\beta]{\frac{#2^{#1}}{\Gamma(#1)}}
+	\newcommandx{\Gnc}[2][1=\alpha, 2=\beta]{\frac{#2^{#1}}{\Gamma(#1)}}
+	%	For this command: instead of calling arguments with {x} or {x}{y}, do so with [x] or [x][y] syntax
+	\newcommand{\Gint}[2]{\frac{\Gamma(#1)}{#2^{#1}}}
+	\newcommand{\Bin}{\text{Bin}}
+	\newcommand{\Poi}{\text{Poi}}
+	\newcommand{\HyperGeom}{\text{HyperGeom}}
+	\newcommand{\IntAB}[2]{\Big|_{#1}^{#2}}
+	\newcommand{\Gam}{\mathrm{Gamma}}
+	\newcommand{\Weib}{\mathrm{Weibull}}
+	\newcommand{\IG}{\mathrm{InvGamma}}
+	\newcommand{\Exp}{\mathrm{Exponential}}
+	\newcommand{\lrp}[1]{\left( #1 \right)}
+	\newcommand{\lra}[1]{\left| #1 \right|}
+	\newcommand{\lrb}[1]{\left\{ #1 \right\}}
+	\newcommand{\usub}[2]{\hspace{1em}
+		\overset{\mathclap{#1 \to #2}}{=} \hspace{1em}}
+	\newcommandx{\Ss}[2][1=\theta, 2=x]{\sum_{i=1}^k w_i(#1) t_i(#2)}
+	\newcommand{\iy}{\infty}
+	\newcommand{\niy}{-\infty}
+	\newcommand{\bbeta}{\bm{\beta}}
+	\newcommand{\by}{\bm{y}}
+	\newcommand{\bx}{\bm{x}}
+	\newcommand{\bo}{\bm{1}}
+	\newcommand{\trp}[1]{#1^{T}}
+	\newcommand{\inv}[1]{#1^{-1}}
+	\newcommandx{\xbar}[1][1=x]{\overline{\bm{#1}}}
+	\newcommand{\ybar}{\overline{\by}}
+	\newcommand{\yest}{\hat{\by}}
+	\newcommand{\norm}[1]{\lra{\lra{#1}}}
+	\newcommand{\best}{\hat{\bbeta}}
+	\newcommand{\sest}{\hat{\sigma}^2}
+	
+	%Notice this pattern for optional args: here the default for the optional is YYY.
+	%We can throw away the optional first argument this way.
+	%Two or more optionals apparently requires e.g. xparse
+%	\newcommand{\example1}[1][YYY]{Optional arg: #1. (Default is YYY.)}
+%	\newcommand{\example2}[2][YYY]{Mandatory arg: #2; Optional arg: #1. (Default for 1 is YYY.)}
+	
+	\newtheorem{thm}{Theorem}
+	\newtheorem{defn}{Definition}
+	\newtheorem{conv}{Convention}
+	\newtheorem{rem}{Remark}
+	\newtheorem{lem}{Lemma}
+	\newtheorem{cor}{Corollary}
+\end{foldedCode}
+
+%%%%% COMMANDS %%%%%
+
+
+\begin{document}
+	% Preamble
+	\begin{foldedCode}
+		\begin{flushright}
+			\large	Christian Alexander\\
+		\end{flushright}
+		
+		\large
+		\begin{center}{\bf{Test 1 Solutions}}\end{center}
+		\normalsize
+		\vspace{1em}		
+	\end{foldedCode}
+	
+	% Problem 1
+	\begin{solution}{1}
+		\begin{innersolution}{a}
+			It's sensible to use the least-squares estimates (LSE) here. On my exam I showed that solving 
+			\begin{meq}
+				\grad{\bbeta} \trp{\lrp{\by - X\bbeta}} \lrp{\by - X\bbeta} = 0  
+			\end{meq} 
+			(which, since the quadratic form being differentiated has a positive semidefinite matrix part $A = \trp{X}X$, finds $\hat{\bbeta}$ that minimizes $\norm{\by - X\bbeta}^2$) gives
+			\begin{meq}
+				\hat{\bbeta} = \inv{(\trp{X}X)}\trp{X}\by
+			\end{meq}
+			(In this particular case we have 
+			$X_c = \begin{pmatrix}
+				\bo & (\bx - \bo \xbar)
+			\end{pmatrix}$.)
+			This estimate $\hat{\bbeta}$ for $\bbeta$ is provably unbiased and of minimum variance for (per Gauss-Markov) under the given assumptions. Algebra - most conveniently done by centering the data, as in the setup of this question, then solving a diagonal matrix inversion - establishes 
+			\begin{meq}
+				(\best _c)_0 &= \ybar \\
+				(\best _c)_1 &= \frac{S_{\bx\by}}{S_{\bx\bx}}
+			\end{meq}
+			where $S_{\bm{u}\bm{v}} := \sum_{i}(\bm{u}_i - \xbar[u])(\bm{v}_i - \xbar[v])$. (We will also note and use the generalization for uncentered data $X$, which holds by noting that $X_c$ and $X$ have the same column space; thus $H_c$ and $H$ do as well, for $H := X\inv{\lrp{\trp{X}X}}\trp{X}$ and $H_c$ analogously defined for $X_c$; and thus $\yest_C = \yest$ (since they are both projections of the same $\by$ into the same linear subspace), which means that $X\bbeta = X_c\bbeta_c$ and that we can solve easily for the value of $\bbeta$ from the values of $\bbeta_c$ leveraging linear independence of $\bo$ and $\bx$, finding 
+			\begin{meq}
+				\best _0 &= \ybar - \bbeta_1 \xbar\\
+				\best _1 &= \frac{S_{\bx\by}}{S_{\bx\bx}}
+			\end{meq}
+			valid for any $X$.)
+			We also set
+			\begin{meq}
+				\sest = \frac{\trp{\by}(I - H_c)\by}{n - p} 
+			\end{meq}	
+			where $p = 2$ is the rank of $X_c$ and thus of $H_c$. You claimed on my exam review that this estimator, in addition to being unbiased, also has minimum variance; I have not been able to find a proof of this		
+		\end{innersolution}
+	\end{solution}
+	% Problem 2
+	\begin{solution}{2}
+		hi
+	\end{solution}	
+	% Problem 3
+	\begin{solution}{3}
+		bye
+	\end{solution}	
+\end{document}

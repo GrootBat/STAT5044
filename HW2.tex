@@ -1,0 +1,262 @@
+\documentclass{article} 
+\usepackage{amsmath, amsthm, amssymb, calrsfs, wasysym, verbatim, %bbm, 
+	color, graphics, geometry, hyperref, float, graphicx, xparse, changepage}
+\usepackage[export]{adjustbox}
+%\geometry{tmargin=.75in, bmargin=.75in, lmargin=.75in, rmargin = .75in} 
+
+%%%%% ENVIRONMENTS %%%%%
+
+%Ironically, the "fold code in the editor" environment
+\makeatletter
+\newenvironment{foldedCode}{\endgroup}{\begingroup \def \@currenvir{foldedCode}\edef \@currenvline{\on@line}}
+\makeatother
+
+\begin{foldedCode}
+	\newenvironment{solution}[1]
+	{\par\addvspace{\medskipamount}
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}}
+
+	\newenvironment{innersolution}[1]
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{2.5em} % This shifts all lines to the right
+		\noindent\makebox[0pt][r]{#1) }\ignorespaces}
+	{\par\addvspace{\medskipamount}
+		\setlength{\leftskip}{0pt}} % Reset the indentation after the environment
+	
+	\usepackage{environ}
+	%Multi-line equation
+	\NewEnviron{meq}{%
+		\begin{equation*}\begin{split}
+				\BODY
+		\end{split}\end{equation*}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{meq}
+	%   {\begin{equation*}\begin{split}}
+			%   {\end{split}\end{equation*}}
+	
+	%Numbered multi-line equation
+	\NewEnviron{nmeq}{%
+		\begin{equation}\begin{split}
+				\BODY
+		\end{split}\end{equation}
+	}
+	%(DOES NOT WORK; see https://tex.stackexchange.com/questions/3169/making-a-new-environment-combining-equation-and-split)
+	% \newenvironment{nmeq}
+	%   {\begin{equation}\begin{split}}
+			%   {\end{split}\end{equation}}  
+	
+	\usepackage{listings}
+	\usepackage{color}
+	\definecolor{lightgray}{gray}{0.9}
+	\lstset{
+		showstringspaces=false,
+		basicstyle=\ttfamily,
+		keywordstyle=\color{blue},
+		commentstyle=\color[grey]{0.6},
+		stringstyle=\color[RGB]{255,150,75}
+	}
+	\usepackage{tcolorbox,fancyvrb,xcolor,tikz}
+	\tcbuselibrary{skins,breakable}
+	\newenvironment{BGVerbatim}	%syntax is {nam}[args]{begdef}{enddef}
+	{\VerbatimEnvironment
+		\begin{tcolorbox}[
+			width=1.15\textwidth,
+			breakable,
+			colback=lightgray,
+			spartan,
+			boxrule=0pt %this widens in all directions
+			]%
+			\begin{Verbatim}
+			}{
+			\end{Verbatim}
+		\end{tcolorbox}
+	}  
+\end{foldedCode}
+
+%%%%% ENVIRONMENTS %%%%%
+
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+\begin{foldedCode}
+	\hypersetup{
+		colorlinks = true,
+		urlcolor     = blue, %Colour for external hyperlinks
+		linkcolor    = black, %Colour of internal links
+		citecolor   = red %Colour of citations
+	}
+	
+	\usepackage{enumitem}
+	\newlength{\sollabel}
+	\AtBeginDocument{
+		\settowidth{\sollabel}{00.00) }
+	}
+	
+	%
+	%
+	%Label counter routine (from https://tex.stackexchange.com/questions/439768/put-reference-above-equal-sign-and-refer-to-it)
+	\newcounter{relctr} %% <- counter for relations
+	\everydisplay\expandafter{\the\everydisplay\setcounter{relctr}{0}} %% <- reset every eq
+	\renewcommand*\therelctr{\alph{relctr}} %% <- label format
+	
+	%(Technically a command, but for hyperlinks)
+	\newcommand\labelrel[2]{%
+		\begingroup
+		\refstepcounter{relctr}%
+		\stackrel{\textnormal{(\alph{relctr})}}{\mathstrut{#1}}%
+		\originallabel{#2}%
+		\endgroup
+	}
+	\AtBeginDocument{\let\originallabel\label} %% <- store original definition
+	%
+	%
+	
+\end{foldedCode}
+
+%%%%% SETUP FOR HYPERLINKS %%%%%
+
+
+%%%%% COMMANDS %%%%%
+
+\begin{foldedCode}
+	\newcommand{\divis}{\,|\,}
+	\newcommand{\inlinecode}[2]{\colorbox{lightgray}{\lstinline[language=#1]$#2$}}
+	\NewDocumentCommand{\tp}{t_}
+	{%
+		\IfBooleanTF{#1}
+		{\tensop}
+		{\otimes}%
+	}
+	\NewDocumentCommand{\tensop}{m}
+	{%
+		\mathbin{\mathop{\otimes}\displaylimits_{#1}}%
+	}
+	\newcommand{\quot}[2]{{^{\textstyle #1}\big/_{\textstyle #2}}}
+	\newcommand{\dl}{\partial} %this should be "del", goddamnit
+	\newcommand{\grad}[1]{\frac{\dl}{\dl #1}} %this should be "del", goddamnit
+	\newcommand{\of}{\circ} 
+	\newcommand{\vc}{\mathrm{vec}}
+	\newcommand{\Alt}{\mathrm{Alt}}
+	\newcommand{\sgn}{\mathrm{sgn}}
+	\newcommand{\di}{\mathrm{diag}}
+	\newcommand{\mb}[1]{\mathbf{#1}}
+	\newcommand{\emp}{\emptyset}
+	\newcommand{\sseq}{\subseteq}
+	\newcommand{\crly}[1]{\mathcal{#1}}
+	
+	\newcommand{\E}{\mathbb{E}}
+	\newcommand{\V}{\mathbb{V}}
+	\newcommand{\xV}[2]{\E[(#1 - \E[#1])(#2 - \E[#2])]} %``expanded var" for derivations
+	\newcommand{\F}{\mathbb{F}}
+	\newcommand{\R}{\mathbb{R}}
+	\newcommand{\C}{\mathbb{C}}
+	\newcommand{\Z}{\mathbb{Z}}
+	\newcommand{\N}{\mathbb{N}}
+	\newcommand{\Q}{\mathbb{Q}}
+	\newcommand{\Cdot}{\boldsymbol{\cdot}}
+	\newcommand{\ind}[1]{\mb{1}_{#1}}
+	
+	\newtheorem{thm}{Theorem}
+	\newtheorem{defn}{Definition}
+	\newtheorem{conv}{Convention}
+	\newtheorem{rem}{Remark}
+	\newtheorem{lem}{Lemma}
+	\newtheorem{cor}{Corollary}
+\end{foldedCode}
+
+%%%%% COMMANDS %%%%%
+
+
+\begin{document}
+	% Preamble
+	\begin{foldedCode}
+		\begin{flushright}
+			\large	Christian Alexander\\
+		\end{flushright}
+		
+		\large
+		\begin{center}{\bf{Homework 2}}\end{center}
+		\normalsize
+		\vspace{1em}		
+	\end{foldedCode}
+	
+	(\emph{Note}: I'm assuming $\beta_0 = 1^T b$ for some $b \in \R$.)
+	
+	% Problem 1
+	\begin{solution}{\bf{1}}
+		\begin{innersolution}{a}
+			Given that $y \sim N(\beta_0, \sigma^2 \mathrm{I}),$ we're supposing instead we fitted estimators for the model $y' \sim N(X\beta, \sigma^2 \mathrm{I})$ with $\beta \in \R^p$. Then we would have (by solving $\grad{\beta} (y - X\beta)^T(y - X\beta) = 0$ for $\hat{\beta}$ and applying the usual least-squares estimate for variance) 
+			\begin{meq}
+				\hat{\beta} &= (X^TX)^{-1}X^Ty \\
+				\hat{\sigma}^2 &= \frac{(y - X\hat{\beta})^T(y - X\hat{\beta})}{n-p}
+			\end{meq}
+			and then, taking expected values and putting $H := X(X^TX)^{-1}X^T$,
+			\begin{meq}
+				\E[\hat{\beta}] &= (X^TX)^{-1}X^T\E[y] = (X^TX)^{-1}X^T\beta_0 \\
+								&\neq \beta_0 = \E[y] \text{ (in general)} \\		
+				(n-p)\E[\hat{\sigma}^2] &= \E[(y - X\hat{\beta})^T(y - X\hat{\beta})] 
+							   = \E[((I - H)y)^T((I - H)y)] = \E[y^T(I - H)y] \\
+							   &= \E[\beta_0^T(I - H)\beta_0] + 2\E[\beta_0^T(I - H)\epsilon] + \E[\epsilon^T(I-H)\epsilon] \\
+			\E[\hat{\sigma}^2] &= \frac{\beta_0^T(I - H)\beta_0}{n-p} + \sigma^2 \\
+								&\neq \sigma^2 = \V[y]	 \text{ (basically)}
+			\end{meq}
+			where $\epsilon := y - \beta_0$ is distributed as $N(0, \sigma^2I)$ and we used in the 4th line our derivation last homework that $$\frac{\epsilon^T(I-H)\epsilon}{n-p} \sim \mathrm{Gamma}\left(\frac{n-p}{2}, \frac{(n-p)}{2\sigma^2}\right).$$ 
+			So, the estimators are both biased in general.
+		\end{innersolution}
+		\begin{innersolution}{b}
+			\begin{meq}
+				\E\left[\left(\hat{\beta} - \E[\hat{\beta}]\right)\left(\hat{\beta} - \E[\hat{\beta}]\right)^T\right] 
+				&= (X^TX)^{-1}X^T\E[y y^T] X (X^TX)^{-1} \\
+				&=(X^TX)^{-1}X^T\left(\E[\beta_0 \beta_0^T] + \E[\epsilon \epsilon^T]\right)X (X^TX)^{-1} \\
+				&= QQ^T + \sigma^2 (X^TX)^{-1}
+			\end{meq}
+			where $Q := (X^TX)^{-1}X^T\beta_0$; and so the variance of the estimator $\hat{\beta}$, minus the variance $\sigma^2 I$ of the correct estimator, is $QQ^T + \sigma^2 ((X^TX)^{-1} - I)$. If we could say that $(X^TX)^{-1} - I$ were positive definite, we'd have a sufficient condition to say that this difference is positive semidefinite, which would be the sensible way of indicating that the variance of our estimator would be greater than that of the true estimator. (But this isn't necessarily the case.)\\ \\
+			We also showed previously (implicitly in {\bf1}(a)) that 
+			\begin{meq}
+				\hat{\sigma}^2 &= \frac{\beta_0^T(I - H)\beta_0 + 2\beta_0^T(I - H)\epsilon + \epsilon^T(I-H)\epsilon}{n-p}
+			\end{meq}
+			and therefore
+			\begin{meq}
+				\V[\hat{\sigma}^2] &= \frac{4}{(n-p)^2} \V[\beta_0^T(I - H)\epsilon] + \V\left[\frac{ \epsilon^T(I-H)\epsilon}{n-p}\right]
+			\end{meq}
+			We know that
+			\begin{meq}
+				\frac{\epsilon^T(I-H)\epsilon}{n-p} \sim \mathrm{Gamma}\left(\frac{n-p}{2}, \frac{(n-p)}{2\sigma^2}\right)
+			\end{meq}
+			and therefore we finally obtain
+			\begin{meq}
+				\V[\hat{\sigma}^2] &= \frac{4}{(n-p)^2} \beta_0^T(I - H)\beta_0 + 2\frac{\sigma^4}{n-p}
+			\end{meq}
+			which compares indeterminately to the variance for the true estimator $$\frac{(y - \hat{\beta_0})^T(y - \hat{\beta_0})}{n-1}$$ which is $$\frac{2\sigma^4}{n-1}.$$
+		\end{innersolution}	
+	\end{solution}	
+	% Problem 2
+	\begin{solution}{\bf{2}}
+		\begin{innersolution}{a}
+			Given that $y \sim N(X\beta, \sigma^2 \mathrm{I}),$ we're supposing instead we fitted estimators for the model $y' \sim N(\beta_0, \sigma^2 \mathrm{I})$. Then we would have (by solving $\grad{\beta_0} (y - \beta_0)^T(y - \beta_0) = 0$ for $\hat{\beta_0}$ given that $\beta_0 = \vec{1}b$ for some $b$, and applying the usual least-squares estimate for variance)
+			\begin{meq}
+				\hat{\beta_0} &= \vec{1}(\vec{1}^T\vec{1})^{-1}{\vec{1}^Ty} = \vec{1}\frac{\sum_i y_i}{n}\\
+				\hat{\sigma}^2 &= \frac{(y - \hat{\beta_0})^T(y - \hat{\beta_0})}{n-1}
+			\end{meq}
+			and then, taking expected values, 
+			\begin{meq}
+				\E[\hat{\beta_0}] &= \vec{1} \frac{\vec{1}^TX\beta}{n} = \vec{1}( \overline{X\beta}) \neq \beta_0 \text{ (in general)}\\
+				(n-1)\E[\hat{\sigma}^2] &= \E[(X\hat{\beta} - \beta_0 + \epsilon)^T(X\hat{\beta} - \beta_0 + \epsilon)] \\
+				&= (X\hat{\beta} - \beta_0)^T(X\hat{\beta} - \beta_0) + \E[\epsilon^T\epsilon] \\
+				\E[\hat{\sigma}^2] &= \frac{(X\hat{\beta} - \beta_0)^T(X\hat{\beta} - \beta_0)}{n-1} + \frac{n\sigma^2}{n-1} \neq \sigma^2 
+			\end{meq}
+		\end{innersolution}
+		\begin{innersolution}{b}
+			\begin{meq}
+				\E\left[\left(\hat{\beta}_0 - \E[\hat{\beta}_0]\right)\left(\hat{\beta}_0 - \E[\hat{\beta}_0]\right)^T\right] 
+				&= \E[\vec{1}(\overline{X\beta - y})^2\vec{1}^T]
+			\end{meq}
+			(i.e. we have the matrix $\vec{1}\vec{1}^T$ multiplied by the MSE). This expression is a bit complicated to compare to the true variance (in the time I'm allotting), and I suspect this only gets worse with $\hat{\sigma}^2$.
+			
+		\end{innersolution}
+	\end{solution}	
+
+	
+\end{document}
